@@ -1,6 +1,6 @@
 ---
 name: gizwits-developer-skill
-description: 帮助开发者使用机智云开发者中心管理 App、产品和数据点，基于 GAgent 与 ESP-IDF 6.1 开发 C3/C5 固件，或基于 Android v5 SDK demo 开发固定产品、匿名登录和场景化控制页面的安卓应用。
+description: 帮助开发者使用机智云开发者中心管理 App、产品和数据点，基于 GAgent 与 ESP-IDF 6.1 开发 C2/C3/C5/C6/C61/S3 固件，或基于 Android v5 SDK demo 开发固定产品、匿名登录和场景化控制页面的安卓应用。
 ---
 
 # 机智云开发者助手
@@ -14,7 +14,7 @@ description: 帮助开发者使用机智云开发者中心管理 App、产品和
 - 用户已要求的创建、导入和关联操作，在信息齐全后直接执行。只询问无法从上下文或查询结果确定的业务信息，例如 App 包名、产品通信方式或有歧义的组织。
 - `product_key`、App package `id`、package `code`、平台 `app_id` 是不同标识。关联产品使用 **package code**，SDK 使用对应平台的 **app_id**。
 - Session、Token、App Secret 不写入 skill、项目仓库、对话或日志。CLI 默认将会话保存在用户私有目录，输出屏蔽敏感字段。
-- 通用固件仅支持 **ESP32-C3、ESP32-C5**。ESP32-P4 是独立摄像头方案，不能作为通用固件模板。ESP-IDF 使用 **6.1**，并匹配模板 SDK 锁文件中的具体提交及编译器版本。
+- 通用固件仅支持 **ESP32-C2、ESP32-C3、ESP32-C5、ESP32-C6、ESP32-C61、ESP32-S3**。ESP32-P4 是独立摄像头方案，不能作为通用固件模板。ESP-IDF 使用 **6.1**，并匹配模板 SDK 锁文件中的具体提交及编译器版本（C2/C3/C5/C6/C61 为 RISC-V GCC，S3 为 Xtensa GCC）。
 
 ## 每日更新检查
 
@@ -58,7 +58,7 @@ python3 "$SKILL_DIR/scripts/gizwits.py" organizations
 
 ## 固件开发
 
-开发者提出开发或打包固件时，先辨别并复用或创建所需产品；产品确定后读取 [固件开发流程](references/firmware.md)，按所选 C3/C5 从 `https://github.com/gizwits/gagent-sdk-examples` 克隆模板。芯片未知时只补问 C3 还是 C5；不根据 PK 猜硬件。若只有 PS 缺失，让开发者在本地凭据文件或隐藏输入终端填写，不要求在聊天中粘贴。
+开发者提出开发或打包固件时，先辨别并复用或创建所需产品；产品确定后读取 [固件开发流程](references/firmware.md)，按所选 C2/C3/C5/C6/C61/S3 从 `https://github.com/gizwits/gagent-sdk-examples` 克隆模板。芯片未知时只补问具体型号（C2、C3、C5、C6、C61 或 S3）；不根据 PK 猜硬件。若只有 PS 缺失，让开发者在本地凭据文件或隐藏输入终端填写，不要求在聊天中粘贴。
 
 先检查环境；未安装或版本不匹配时，按 [ESP-IDF 6.1 环境](references/esp-idf.md) 帮助安装到独立目录并加载。已有匹配环境但未 export 时直接加载，不重复安装。安装不覆盖开发者现有 IDF，也不修改全局 shell 配置。
 

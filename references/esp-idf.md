@@ -9,7 +9,7 @@
 匹配条件来自**该工程** `sdk.lock.json`：
 
 - IDF 主/次版本必须是 **6.1**，并且 `git rev-parse HEAD == idf_revision`。
-- `riscv32-esp-elf-g++ -dumpfullversion == compiler_version`。
+- 对应目标编译器版本等于 `compiler_version`：C2/C3/C5/C6/C61 检查 `riscv32-esp-elf-g++ -dumpfullversion`；S3 检查 `xtensa-esp32s3-elf-g++ -dumpfullversion`。
 - Python ≥ 3.10，CMake ≥ 3.24，Ninja 可用，idf.py 可启动。
 - 当前终端已加载该 IDF 环境；另一个进程中 export 不会传递到后续 shell。
 
@@ -48,7 +48,7 @@ bash "$FW_IDF_DIR/install.sh" "$FW_TARGET"
 python "$SKILL_DIR/scripts/firmware.py" doctor --project "$FW_PROJECT"
 ```
 
-同时需要 C3/C5 时安装参数可用 `esp32c3,esp32c5`。不要手工指定下载任意 GCC，`install.sh` 会按锁定 IDF 的 `tools/tools.json` 获取工具及 Python 环境。下载失败保留下载缓存，只修复失败环节；TLS 或网络被限制时按官方镜像/离线安装流程处理，不偷偷改用不同 IDF。
+同时需要多个目标时安装参数可用逗号分隔，例如 `esp32c2,esp32c3,esp32c5,esp32c6,esp32c61,esp32s3`（注意 ESP32-S3 使用 Xtensa 工具链，仅安装 RISC-V 目标无法编译 S3）。不要手工指定下载任意 GCC，`install.sh` 会按锁定 IDF 的 `tools/tools.json` 获取工具及 Python 环境。下载失败保留下载缓存，只修复失败环节；TLS 或网络被限制时按官方镜像/离线安装流程处理，不偷偷改用不同 IDF。
 
 后续每个新的工具进程仍需先设置相同 `IDF_TOOLS_PATH`，再 source `export.sh`，然后用该环境的 `python` 执行生成/构建。不要向用户 `.zshrc`/`.bashrc` 写入全局自动切换，不关闭其他工程的环境。
 
@@ -74,7 +74,7 @@ python "$SKILL_DIR\scripts\firmware.py" doctor --project $FW_PROJECT
 
 ## 环境验收
 
-在同一激活终端中检查 `idf.py --version`、`git -C "$IDF_PATH" rev-parse HEAD`、`riscv32-esp-elf-g++ -dumpfullversion` 和 doctor。`ready: true` 只表示预检通过；最终 `idf.py build` 还会检查 SDK 配置、组件依赖与分区容量。不得跳过这些检查来产出包。
+在同一激活终端中检查 `idf.py --version`、`git -C "$IDF_PATH" rev-parse HEAD`、目标编译器版本（RISC-V 目标为 `riscv32-esp-elf-g++ -dumpfullversion`，S3 为 `xtensa-esp32s3-elf-g++ -dumpfullversion`）和 doctor。`ready: true` 只表示预检通过；最终 `idf.py build` 还会检查 SDK 配置、组件依赖与分区容量。不得跳过这些检查来产出包。
 
 当用户只要求完善 skill 时，不在其机器上无理由安装多套工具链；用已存在环境验证诊断逻辑，安装步骤注明验证范围。真正执行用户固件任务时，继续把缺失环境安装好再编译。
 

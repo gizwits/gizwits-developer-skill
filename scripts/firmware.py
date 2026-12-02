@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check and build the C3/C5 GAgent examples with their pinned ESP-IDF 6.1."""
+"""Check and build the C2/C3/C5/C6/C61/S3 GAgent examples with their pinned ESP-IDF 6.1."""
 import argparse
 import getpass
 import hashlib
@@ -12,6 +12,16 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+
+SUPPORTED_TARGETS = {
+    "esp32c2": ("riscv32-esp-elf-g++", "RISC-V"),
+    "esp32c3": ("riscv32-esp-elf-g++", "RISC-V"),
+    "esp32c5": ("riscv32-esp-elf-g++", "RISC-V"),
+    "esp32c6": ("riscv32-esp-elf-g++", "RISC-V"),
+    "esp32c61": ("riscv32-esp-elf-g++", "RISC-V"),
+    "esp32s3": ("xtensa-esp32s3-elf-g++", "Xtensa"),
+}
+UNSUPPORTED_TARGET_ERROR = "通用固件只支持 C2/C3/C5/C6/C61/S3；P4 为独立摄像头方案"
 
 
 def load(path):
@@ -39,11 +49,11 @@ def contained(root, name):
 
 def requirements(project):
     manifest_path = project / "gagent-sdk/sdk-manifest.json"
-    if manifest_path.is_file() and load(manifest_path).get("target") not in ("esp32c3", "esp32c5"):
-        raise ValueError("通用固件只支持 C3/C5；P4 为独立摄像头方案")
+    if manifest_path.is_file() and load(manifest_path).get("target") not in SUPPORTED_TARGETS:
+        raise ValueError(UNSUPPORTED_TARGET_ERROR)
     lock = load(project / "sdk.lock.json")
-    if lock.get("target") not in ("esp32c3", "esp32c5") or lock.get("camera") is not False:
-        raise ValueError("通用固件只支持 C3/C5；P4 为独立摄像头方案")
+    if lock.get("target") not in SUPPORTED_TARGETS or lock.get("camera") is not False:
+        raise ValueError(UNSUPPORTED_TARGET_ERROR)
     sdk = project / "gagent-sdk"
     if digest(sdk / "sdk-manifest.json") != lock["manifest_sha256"]:
         raise ValueError("SDK manifest 与锁文件不匹配")
@@ -84,9 +94,11 @@ def doctor(project, idf=None):
             problems.append("ESP-IDF 跟踪文件有修改或无法核验；使用干净的锁定版本")
     else:
         problems.append("未找到 ESP-IDF；按 references/esp-idf.md 安装")
-    actual["compiler"] = probe(["riscv32-esp-elf-g++", "-dumpfullversion"])
+    compiler_bin, arch = SUPPORTED_TARGETS[lock["target"]]
+    actual["compiler_binary"] = compiler_bin
+    actual["compiler"] = probe([compiler_bin, "-dumpfullversion"])
     if actual["compiler"] != lock["compiler_version"]:
-        problems.append("RISC-V GCC 版本不匹配或未加载")
+        problems.append(f"{arch} GCC ({compiler_bin}) 版本不匹配或未加载")
     actual["cmake"] = probe(["cmake", "--version"])
     version_match = re.search(r"cmake version (\d+)\.(\d+)", actual["cmake"] or "")
     if not version_match or tuple(map(int, version_match.groups())) < (3, 24):

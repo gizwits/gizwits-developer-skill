@@ -1,4 +1,4 @@
-# C3/C5 通用固件开发
+# C2/C3/C5/C6/C61/S3 通用固件开发
 
 本流程完成“选定产品 → 克隆模板 → 准备 IDF → 配置 PK/PS → 重新生成数据点 → 编译 → 打包”。不需要内部固件仓库，也不重新制作 GAgent 二进制 SDK。
 
@@ -10,11 +10,15 @@
 
 | 开发类型 | 模板 | 基线硬件 |
 |---|---|---|
-| C3 通用固件 | `examples/c3_iot_basic` | ESP32-C3，4MB Flash，芯片最低 v1.1 |
-| C5 通用固件 | `examples/c5_iot_basic` | ESP32-C5，4MB Flash，芯片最低 v1.2 |
+| C2 通用固件 | `examples/c2_iot_basic` | ESP32-C2，4MB Flash，26MHz 晶振，芯片最低 v2.0，UART0 74880（RISC-V，仅 BLE 配网、关闭 SoftAP） |
+| C3 通用固件 | `examples/c3_iot_basic` | ESP32-C3，4MB Flash，芯片最低 v1.1（RISC-V） |
+| C5 通用固件 | `examples/c5_iot_basic` | ESP32-C5，4MB Flash，芯片最低 v1.2（RISC-V） |
+| C6 通用固件 | `examples/c6_iot_basic` | ESP32-C6，4MB Flash，芯片最低 v0.2（RISC-V） |
+| C61 通用固件 | `examples/c61_iot_basic` | ESP32-C61，4MB Flash，芯片最低 v1.1（RISC-V） |
+| S3 通用固件 | `examples/s3_iot_basic` | ESP32-S3，4MB Flash，芯片最低 v0.2（Xtensa） |
 | P4 摄像头 | `examples/p4_iot_basic` | 独立摄像头/ESP-Hosted 方案，不能套本通用流程 |
 
-芯片型号不能靠 PK 推断。如果开发者已明确芯片，不重复询问。请求 P4 时说明这是摄像头方案，先读取该例程 README 核对摄像头、无线从机与板卡接线，不改用 C3/C5 模板。本版自动构建助手只接受 C3/C5；C61 也不在通用固件支持范围内。
+芯片型号不能靠 PK 推断。如果开发者已明确芯片，不重复询问。请求 P4 时说明这是摄像头方案，先读取该例程 README 核对摄像头、无线从机与板卡接线，不改用通用固件模板。本版自动构建助手接受 C2/C3/C5/C6/C61/S3；其中 S3 为 Xtensa 架构，需安装对应的 Xtensa 工具链，其余为 RISC-V。C2 模板固定为 4MB Flash 与 26MHz 晶振，不适用于 2MB Flash 或 40MHz 晶振模组。
 
 ## 2. 克隆并核对模板
 
@@ -26,7 +30,7 @@ git -C "$FW_REPO" rev-parse HEAD
 python3 "$FW_REPO/tools/install_sdk.py" --verify-only --example c3_iot_basic
 ```
 
-C5 用 `c5_iot_basic`。设置 `FW_PROJECT="$FW_REPO/examples/c3_iot_basic"` 或对应 C5 路径；后续所有命令统一使用该工程。先读根目录/工程 README、适用 AGENTS.md、工程的 `sdk.lock.json` 和 `gagent-sdk/sdk-manifest.json`。读取锁文件中的 `target`、`idf_revision`、`compiler_version` 与 SDK manifest 哈希。
+C2/C5/C6/C61/S3 分别用 `c2_iot_basic`、`c5_iot_basic`、`c6_iot_basic`、`c61_iot_basic`、`s3_iot_basic`。设置 `FW_PROJECT="$FW_REPO/examples/<对应工程>"`；后续所有命令统一使用该工程。先读根目录/工程 README、适用 AGENTS.md、工程的 `sdk.lock.json` 和 `gagent-sdk/sdk-manifest.json`。读取锁文件中的 `target`、`idf_revision`、`compiler_version` 与 SDK manifest 哈希。
 
 仓库已经包含 SDK。`tools/install_sdk.py` 校验的是 GAgent SDK，不是安装 ESP-IDF。不要删除它重新下载，不替换单个 `.a`，也不修改 SDK 内受哈希保护的脚本。目标目录已存在时先检查 Git 状态和当前产品，不能直接覆盖或 reset 用户工作。
 
@@ -96,7 +100,7 @@ python3 "$SKILL_DIR/scripts/firmware.py" build --project "$FW_PROJECT" --output 
 
 `FW_ARTIFACT` 为新 ZIP 文件路径。默认构建目录为工程下的 `build-skill`，可指定 `--build-dir`。脚本先检查环境，再依次执行 `idf.py -B ... build` 与 `idf.py -B ... merge-bin -f raw -o firmware.factory.bin`。只在两步成功、芯片/工程路径匹配、合并镜像与每段映像内容一致后生成包。
 
-首次构建需下载 `idf_component.yml` / `dependencies.lock` 指定的组件。保持 `IDF_COMPONENT_MANAGER=1`，不要为了编过而关闭组件管理、绕过 SDK 校验或手改 managed_components。工程 CMake 已固定 C3/C5 目标；不要对 C3 工程执行 `set-target esp32c5` 来切换 SDK。目标/IDF 改变时使用新的工程及构建目录。
+首次构建需下载 `idf_component.yml` / `dependencies.lock` 指定的组件。保持 `IDF_COMPONENT_MANAGER=1`，不要为了编过而关闭组件管理、绕过 SDK 校验或手改 managed_components。工程 CMake 已固定对应芯片目标（C2/C3/C5/C6/C61/S3）；不要对已有工程执行 `set-target` 来切换芯片或 SDK。目标/IDF 改变时使用新的工程及构建目录。
 
 ZIP 仅包含烧录清单引用的 `.bin`、合并镜像、`flasher_args.json`、`manifest.json` 和说明；不打包凭据源文件、整个源码目录、ELF、缓存或会话文件。清单记录 PK、芯片、源码提交、IDF 提交、GCC、协议快照哈希、数据点数量、烧录地址和 SHA-256。
 
@@ -110,6 +114,6 @@ ZIP 仅包含烧录清单引用的 `.bin`、合并镜像、`flasher_args.json`�
 
 ## 7. 交付与失败处理
 
-交付工程路径、ZIP 路径与 SHA-256、C3/C5 型号、Flash 基线、PK（不含 PS）、数据点数量/协议、IDF 提交及编译结果。明确实机状态：未烧录、未配网、未验证云端收发时如实写明。开发者选择继续上板后，再核对串口/硬件并执行烧录；不因“打包”自动 flash、erase-flash 或发布 OTA。
+交付工程路径、ZIP 路径与 SHA-256、芯片型号（C2/C3/C5/C6/C61/S3）、Flash 基线、PK（不含 PS）、数据点数量/协议、IDF 提交及编译结果。明确实机状态：未烧录、未配网、未验证云端收发时如实写明。开发者选择继续上板后，再核对串口/硬件并执行烧录；不因“打包”自动 flash、erase-flash 或发布 OTA。
 
 生成失败时保留旧结果但标记为旧版本，不能继续打包为新固件。构建/组件下载失败先定位版本、哈希或网络原因，修复后继续同一工程，不删除凭据和业务代码。串口设备已有其他产品身份时，不自动擦除 GData 分区；另按开发者明确的产品迁移指令处理。

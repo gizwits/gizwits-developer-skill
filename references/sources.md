@@ -33,6 +33,8 @@ Excel 样例来自用户提供的 `d033e9e7a6a04728b93d2d95643c2944.xlsx`，随 
 
 本次新增验证：从 GitHub 新克隆后对 C3/C5 分别运行 SDK 完整性校验；本机已有的锁定 IDF 环境上两种芯片 doctor 均 ready；34 项本地单元测试通过；模板自带 4 项基础工程测试通过（涵盖离线生成、C++17 语法校验、PK 变更拒绝、SDK 哈希等）。未为本次 skill 更新执行完整 ESP-IDF 编译、设备烧录、BLE 配网或云端收发。打包逻辑使用模拟构建文件验证偏移、哈希及合并内容一致性。
 
+2026-12-02 补充支持 ESP32-C2、ESP32-C6、ESP32-C61、ESP32-S3（机智云基础工程 `examples/c2_iot_basic`、`examples/c6_iot_basic`、`examples/c61_iot_basic`、`examples/s3_iot_basic`，均锁定同一 ESP-IDF 6.1 提交 `2f8327156dd1f3c010413a6d47c9f86a607be498` 与 GCC `15.2.0`；`scripts/firmware.py` 按目标区分 `riscv32-esp-elf-g++` 与 `xtensa-esp32s3-elf-g++`）。已完成 50 项本地单元测试（含全 6 款通用芯片编译器校验与 C2/C6/C61/S3 打包单测）；在真实锁定 IDF 环境下完成 `c2_iot_basic` 的 `firmware.py doctor` 预检通过（`c2_iot_basic` 已有完整构建记录见模板仓库 `docs/C2发布验证.md`），并对本地 `c6_iot_basic`、`c61_iot_basic`、`s3_iot_basic` 在隔离目录执行真实 `firmware.py doctor`、`idf.py build`、`idf.py merge-bin` 与 `firmware.py package` 全链路验证通过；尚未进行实机烧录、BLE 配网或云端收发验收。
+
 ## Android 能力依据
 
 2026-11-26 从 [gizwits/android-sdk-demo](https://github.com/gizwits/android-sdk-demo/tree/85ca41729e27fd12e73df75ede795abee3ecb15c) 新克隆并核对远端 HEAD，提交 `85ca41729e27fd12e73df75ede795abee3ecb15c`。
